@@ -1,0 +1,5 @@
+{
+  "name": "Proxmox Monitor Card",
+  "render_readme": true,
+  "filename": "proxmox-monitor-card.js"
+}
