@@ -28,6 +28,8 @@ const LABELS: Record<string, string> = {
   confirm_actions: 'Ask for confirmation',
   memory_alerts: 'Color memory warnings',
   memory_alert_exclude: 'No memory warnings for',
+  temp_warn_threshold: 'Temperature warning at (°C)',
+  temp_critical_threshold: 'Temperature critical at (°C)',
   warn_threshold: 'Warning at (%)',
   critical_threshold: 'Critical at (%)',
   tile_min_width: 'Minimum tile width (px)',
@@ -63,6 +65,10 @@ export class ProxmoxMonitorCardEditor extends LitElement {
         type: 'expandable', title: 'Node', icon: 'mdi:server', schema: [
           { type: 'grid', name: '', schema: ['show_node_cpu', 'show_node_memory', 'show_node_disk', 'show_node_uptime', 'show_node_backup'].map(bool) },
           { name: 'temperature_entity', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
+          { type: 'grid', name: '', schema: [
+            { name: 'temp_warn_threshold', selector: { number: { min: 1, max: 150, mode: 'box' } } },
+            { name: 'temp_critical_threshold', selector: { number: { min: 1, max: 150, mode: 'box' } } },
+          ] },
         ],
       },
       {

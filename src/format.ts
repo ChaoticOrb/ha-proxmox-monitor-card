@@ -57,3 +57,10 @@ export function fmtAgo(ts: string | undefined, lang: string, now = Date.now()): 
   if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
   return rtf.format(Math.round(diff / 86400), 'day');
 }
+
+/** "26 / 62 GB" when both share a unit, otherwise each with its own. */
+export function fmtPair(used: number, max: number, digits = 0): string {
+  const a = fmtBytes(used, digits).split(' ');
+  const b = fmtBytes(max, digits).split(' ');
+  return a[1] === b[1] ? `${a[0]} / ${b[0]} ${b[1]}` : `${a.join(' ')} / ${b.join(' ')}`;
+}

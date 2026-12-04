@@ -2,6 +2,9 @@
 
 A Home Assistant dashboard card that shows a Proxmox VE node, its virtual machines and its LXC containers. It reads the entities created by the Proxmox VE integration, finds them on its own, and follows your theme. Status uses color, everything else stays plain.
 
+> [!NOTE]
+> This card was built for my own homelab: one Proxmox node, the core Proxmox VE integration, and the guests and entities that setup produces. You are welcome to use it, but it has only been tested against that setup, so expect rough edges with anything different, such as clusters or other entity naming. Issues and pull requests are welcome, but fixes for setups I cannot test may be slow.
+
 ![Proxmox Monitor Card, light theme](https://raw.githubusercontent.com/ChaoticOrb/ha-proxmox-monitor-card/main/docs/screenshot-light.png)
 ![Proxmox Monitor Card, dark theme](https://raw.githubusercontent.com/ChaoticOrb/ha-proxmox-monitor-card/main/docs/screenshot-dark.png)
 
@@ -33,6 +36,7 @@ Everything below is optional and also available in the visual editor.
 | `node` | first node found | Node device name, only needed with several nodes |
 | `temperature_entity` | none | Any temperature sensor to show in the node strip |
 | `extra_entities` | none | List of `entity` and optional `name`, extra readouts in the node strip (YAML only) |
+| `temp_warn_threshold`, `temp_critical_threshold` | `70`, `85` | Temperature turns amber and red at these values, in degrees Celsius (Fahrenheit sensors are converted) |
 | `show_node_cpu`, `show_node_memory`, `show_node_disk`, `show_node_uptime`, `show_node_backup` | `true` | Node section content |
 | `show_filters` | `true` | Show the All, Running and Stopped chips |
 | `initial_filter` | `all` | `all`, `running` or `stopped`. With chips hidden this is a permanent filter |

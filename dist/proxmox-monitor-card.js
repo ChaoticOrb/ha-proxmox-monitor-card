@@ -576,22 +576,27 @@ var Ce = o`
   .bar > i.warn { background: var(--pmc-warn); }
   .bar > i.bad { background: var(--pmc-bad); }
 
+  .node {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+    border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
   .node-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .node-head .t { font-weight: 500; font-size: 15px; }
   .node-head .sub { margin-left: auto; font-size: 12px; color: var(--secondary-text-color); }
 
-  .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 1px;
-    background: var(--divider-color); border: 1px solid var(--divider-color);
-    border-radius: 8px; overflow: hidden; margin-bottom: 8px;
+  /* Thin dividers between stats. The wrapper clips the leading divider of each row. */
+  .stats-wrap { overflow: hidden; margin: 0 0 8px -10px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 0; margin-left: -1px; }
+  .stats > div {
+    flex: 1 1 80px; box-sizing: border-box; min-width: 0; padding: 2px 10px;
+    border-left: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
   }
-  .stats > div { background: var(--card-background-color, #fff); padding: 8px 10px; }
   .stats .k { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stats .v { font-size: 16px; }
-  .stats .s { font-size: 11px; color: var(--secondary-text-color); }
+  .stats .s { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
   .stats .v.warn { color: var(--pmc-warn); }
   .stats .v.bad { color: var(--pmc-bad); }
-  .backup { font-size: 12px; color: var(--secondary-text-color); margin: 2px 0 14px; }
+  .backup { font-size: 12px; color: var(--secondary-text-color); margin: 4px 0 0; }
   .backup.bad { color: var(--pmc-bad); }
 
   .chips { display: flex; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }
@@ -747,6 +752,10 @@ function Ae(e, t, n = Date.now()) {
 	let i = (r - n) / 1e3, a = new Intl.RelativeTimeFormat(t, { numeric: "auto" }), o = Math.abs(i);
 	return o < 3600 ? a.format(Math.round(i / 60), "minute") : o < 86400 ? a.format(Math.round(i / 3600), "hour") : a.format(Math.round(i / 86400), "day");
 }
+function je(e, t, n = 0) {
+	let r = J(e, n).split(" "), i = J(t, n).split(" ");
+	return r[1] === i[1] ? `${r[0]} / ${i[0]} ${i[1]}` : `${r.join(" ")} / ${i.join(" ")}`;
+}
 // src/types.ts
 var X = {
 	show_node_cpu: !0,
@@ -770,6 +779,8 @@ var X = {
 	confirm_actions: !0,
 	memory_alerts: !0,
 	memory_alert_exclude: [],
+	temp_warn_threshold: 70,
+	temp_critical_threshold: 85,
 	warn_threshold: 75,
 	critical_threshold: 90,
 	tile_min_width: 180
@@ -872,29 +883,30 @@ var Q = class extends H {
 		if (t.show_node_memory && (n.memory_pct || n.memory_used)) {
 			let e = q(this._st(n.memory_used)), r = q(this._st(n.memory_max)), i = K(this._st(n.memory_pct)) ?? (e !== void 0 && r ? e / r * 100 : void 0);
 			a.push(M`<div><div class="k">Memory</div><div class="v mono ${this._level(i, !t.memory_alerts)}">${Y(i)}</div>
-        ${e !== void 0 && r ? M`<div class="s mono">${J(e, 0)} / ${J(r, 0)}</div>` : P}</div>`);
+        ${e !== void 0 && r ? M`<div class="s mono">${je(e, r)}</div>` : P}</div>`);
 		}
 		if (t.show_node_disk && n.disk_used) {
 			let e = q(this._st(n.disk_used)), t = q(this._st(n.disk_max)), r = e !== void 0 && t ? e / t * 100 : void 0;
 			a.push(M`<div><div class="k">Disk</div><div class="v mono ${this._level(r)}">${Y(r)}</div>
-        ${e !== void 0 && t ? M`<div class="s mono">${J(e, 0)} / ${J(t, 0)}</div>` : P}</div>`);
+        ${e !== void 0 && t ? M`<div class="s mono">${je(e, t)}</div>` : P}</div>`);
 		}
 		if (t.temperature_entity) {
-			let e = this._st(t.temperature_entity), n = K(e);
-			a.push(M`<div><div class="k">Temp</div><div class="v mono">${n === void 0 ? "-" : `${Math.round(n)}${e.attributes.unit_of_measurement ?? ""}`}</div></div>`);
+			let e = this._st(t.temperature_entity), n = K(e), r = e?.attributes.unit_of_measurement ?? "", i = n === void 0 ? void 0 : r === "°F" ? (n - 32) * 5 / 9 : n, o = i === void 0 ? "" : i >= t.temp_critical_threshold ? "bad" : i >= t.temp_warn_threshold ? "warn" : "";
+			a.push(M`<div><div class="k">Temp</div><div class="v mono ${o}">${n === void 0 ? "-" : `${Math.round(n)}${r}`}</div></div>`);
 		}
 		for (let e of t.extra_entities ?? []) {
 			let t = this._st(e.entity), n = K(t), r = e.name ?? t?.attributes.friendly_name ?? e.entity;
 			a.push(M`<div><div class="k" title=${r}>${r}</div><div class="v mono">${n === void 0 ? t?.state ?? "-" : `${Math.round(n)}${t.attributes.unit_of_measurement ?? ""}`}</div></div>`);
 		}
 		let o = this._st(n.last_backup)?.state, s = this._st(n.backup_problem)?.state === "on";
-		return M`
+		return M`<div class="node">
       <div class="node-head">
         <span class="dot ${i}"></span><span class="t">${t.title ?? e.name}</span>
         ${t.show_node_uptime && n.uptime ? M`<span class="sub">up ${ke(this._st(n.uptime)?.state)}</span>` : P}
       </div>
-      ${a.length ? M`<div class="stats">${a}</div>` : P}
-      ${t.show_node_backup && n.last_backup ? M`<div class="backup ${s ? "bad" : ""}">${s ? "Last backup had a problem, " : "Last backup "}${Ae(o, this._lang())}</div>` : P}`;
+      ${a.length ? M`<div class="stats-wrap"><div class="stats">${a}</div></div>` : P}
+      ${t.show_node_backup && n.last_backup ? M`<div class="backup ${s ? "bad" : ""}">${s ? "Last backup had a problem, " : "Last backup "}${Ae(o, this._lang())}</div>` : P}
+    </div>`;
 	}
 	_renderChips(e) {
 		let t = this._config, n = e.filter((e) => this._kindShown(e) && !t.hidden_guests.includes(e.name)), r = (e) => n.filter((t) => this._matches(t, e)).length, i = (e, t) => M`<button class="chip ${this._filter === e ? "on" : ""}" @click=${() => this._filter = e}>${t} ${r(e)}</button>`;
@@ -1002,7 +1014,7 @@ var Q = class extends H {
 };
 Z([W({ attribute: !1 })], Q.prototype, "hass", void 0), Z([G()], Q.prototype, "_config", void 0), Z([G()], Q.prototype, "_filter", void 0), Z([G()], Q.prototype, "_menu", void 0), Z([G()], Q.prototype, "_confirm", void 0), Q = Z([U("proxmox-monitor-card")], Q);
 // src/editor.ts
-var je = {
+var Me = {
 	title: "Title (defaults to node name)",
 	node: "Node",
 	temperature_entity: "Temperature sensor",
@@ -1027,6 +1039,8 @@ var je = {
 	confirm_actions: "Ask for confirmation",
 	memory_alerts: "Color memory warnings",
 	memory_alert_exclude: "No memory warnings for",
+	temp_warn_threshold: "Temperature warning at (°C)",
+	temp_critical_threshold: "Temperature critical at (°C)",
 	warn_threshold: "Warning at (%)",
 	critical_threshold: "Critical at (%)",
 	tile_min_width: "Minimum tile width (px)"
@@ -1062,23 +1076,45 @@ var je = {
 				type: "expandable",
 				title: "Node",
 				icon: "mdi:server",
-				schema: [{
-					type: "grid",
-					name: "",
-					schema: [
-						"show_node_cpu",
-						"show_node_memory",
-						"show_node_disk",
-						"show_node_uptime",
-						"show_node_backup"
-					].map(t)
-				}, {
-					name: "temperature_entity",
-					selector: { entity: {
-						domain: "sensor",
-						device_class: "temperature"
-					} }
-				}]
+				schema: [
+					{
+						type: "grid",
+						name: "",
+						schema: [
+							"show_node_cpu",
+							"show_node_memory",
+							"show_node_disk",
+							"show_node_uptime",
+							"show_node_backup"
+						].map(t)
+					},
+					{
+						name: "temperature_entity",
+						selector: { entity: {
+							domain: "sensor",
+							device_class: "temperature"
+						} }
+					},
+					{
+						type: "grid",
+						name: "",
+						schema: [{
+							name: "temp_warn_threshold",
+							selector: { number: {
+								min: 1,
+								max: 150,
+								mode: "box"
+							} }
+						}, {
+							name: "temp_critical_threshold",
+							selector: { number: {
+								min: 1,
+								max: 150,
+								mode: "box"
+							} }
+						}]
+					}
+				]
 			},
 			{
 				type: "expandable",
@@ -1237,7 +1273,7 @@ var je = {
 			...this._config
 		}}
       .schema=${this._schema()}
-      .computeLabel=${(e) => je[e.name] ?? e.name}
+      .computeLabel=${(e) => Me[e.name] ?? e.name}
       @value-changed=${this._changed}
     ></ha-form>`;
 	}

@@ -70,6 +70,9 @@ export interface CardConfig {
   memory_alerts?: boolean;
   /** Guest names that never get memory warning colors. */
   memory_alert_exclude?: string[];
+  /** Temperature warning levels in degrees Celsius. Fahrenheit sensors are converted. */
+  temp_warn_threshold?: number;
+  temp_critical_threshold?: number;
   warn_threshold?: number;
   critical_threshold?: number;
   tile_min_width?: number;
@@ -97,6 +100,8 @@ export const DEFAULTS: Required<Omit<CardConfig, 'type' | 'title' | 'node' | 'te
   confirm_actions: true,
   memory_alerts: true,
   memory_alert_exclude: [],
+  temp_warn_threshold: 70,
+  temp_critical_threshold: 85,
   warn_threshold: 75,
   critical_threshold: 90,
   tile_min_width: 180,
