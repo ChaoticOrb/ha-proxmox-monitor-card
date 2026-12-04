@@ -78,15 +78,15 @@ export class ProxmoxMonitorCard extends LitElement {
     return eid ? this.hass?.states[eid] : undefined;
   }
 
-  private _level(pct: number | undefined): string {
-    if (pct === undefined) return '';
+  private _level(pct: number | undefined, noAlert = false): string {
+    if (pct === undefined || noAlert) return '';
     const c = this._config!;
     return pct >= c.critical_threshold ? 'bad' : pct >= c.warn_threshold ? 'warn' : '';
   }
 
-  private _bar(pct: number | undefined) {
+  private _bar(pct: number | undefined, noAlert = false) {
     const w = pct === undefined ? 0 : Math.min(100, Math.max(0, pct));
-    return html`<div class="bar"><i class="${this._level(pct)}" style="width:${w}%"></i></div>`;
+    return html`<div class="bar"><i class="${this._level(pct, noAlert)}" style="width:${w}%"></i></div>`;
   }
 
   private _lang() {
@@ -124,7 +124,7 @@ export class ProxmoxMonitorCard extends LitElement {
       const used = bytes(this._st(r.memory_used));
       const max = bytes(this._st(r.memory_max));
       const pct = num(this._st(r.memory_pct)) ?? (used !== undefined && max ? (used / max) * 100 : undefined);
-      cells.push(html`<div><div class="k">Memory</div><div class="v mono ${this._level(pct)}">${fmtPct(pct)}</div>
+      cells.push(html`<div><div class="k">Memory</div><div class="v mono ${this._level(pct, !c.memory_alerts)}">${fmtPct(pct)}</div>
         ${used !== undefined && max ? html`<div class="s mono">${fmtBytes(used, 0)} / ${fmtBytes(max, 0)}</div>` : nothing}</div>`);
     }
     if (c.show_node_disk && r.disk_used) {
@@ -230,7 +230,7 @@ export class ProxmoxMonitorCard extends LitElement {
     const body = off
       ? html`<div class="l"><span>${g.status === 'unknown' ? 'Unavailable' : 'Stopped'}</span></div>`
       : html`${c.show_guest_cpu && g.roles.cpu ? this._metric('CPU', this._guestPct(g, 'cpu')) : nothing}
-        ${c.show_guest_memory ? this._metric('Mem', this._guestPct(g, 'mem'), this._memTitle(g)) : nothing}
+        ${c.show_guest_memory ? this._metric('Mem', this._guestPct(g, 'mem'), this._memTitle(g), !c.memory_alerts || c.memory_alert_exclude.includes(g.name)) : nothing}
         ${c.show_guest_disk && g.roles.disk_used ? this._diskLine(g) : nothing}
         ${c.show_guest_network && g.roles.net_in ? this._netLine(g) : nothing}
         ${c.show_guest_uptime && g.roles.uptime
@@ -250,8 +250,8 @@ export class ProxmoxMonitorCard extends LitElement {
     </div>`;
   }
 
-  private _metric(label: string, pct: number | undefined, title?: string) {
-    return html`<div class="l" title=${title ?? ''}><span>${label}</span><span class="mono">${fmtPct(pct)}</span></div>${this._bar(pct)}`;
+  private _metric(label: string, pct: number | undefined, title?: string, noAlert = false) {
+    return html`<div class="l" title=${title ?? ''}><span>${label}</span><span class="mono">${fmtPct(pct)}</span></div>${this._bar(pct, noAlert)}`;
   }
 
   private _memTitle(g: Guest) {

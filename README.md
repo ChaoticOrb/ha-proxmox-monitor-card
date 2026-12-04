@@ -4,7 +4,13 @@ A Home Assistant dashboard card that shows a Proxmox VE node, its virtual machin
 
 ## Install
 
-HACS: add this repository as a custom repository of type Dashboard, install it, then reload the browser. Manual: copy `dist/proxmox-monitor-card.js` to `config/www/` and add `/local/proxmox-monitor-card.js` as a JavaScript module under Settings, Dashboards, Resources.
+Through HACS as a custom repository:
+
+1. In Home Assistant open HACS, then the three dot menu, then Custom repositories.
+2. Add `https://github.com/ChaoticOrb/ha-proxmox-monitor-card` with type Dashboard.
+3. Find Proxmox Monitor Card in HACS, download it, and reload the browser when asked. HACS adds the dashboard resource itself.
+
+The card then appears in the dashboard card picker.
 
 ## Use
 
@@ -33,6 +39,8 @@ Everything below is optional and also available in the visual editor.
 | `network_display` | `rate` | `rate` or `total` (see below) |
 | `controls` | `false` | Start, stop, restart and shutdown menu on each tile |
 | `confirm_actions` | `true` | Ask before running an action |
+| `memory_alerts` | `true` | Set to `false` to stop memory bars and the node memory figure from turning amber or red |
+| `memory_alert_exclude` | `[]` | Guest names that never get memory warning colors, for guests that hold a lot of cache |
 | `warn_threshold`, `critical_threshold` | `75`, `90` | Bar color changes, in percent |
 | `tile_min_width` | `180` | Minimum tile width in pixels |
 
@@ -43,6 +51,8 @@ The Proxmox VE integration reports network traffic as running totals, not rates.
 The integration has no ZFS pool entity. The node disk figure is whatever Proxmox reports for the node root filesystem. Use `extra_entities` for pool usage from another source.
 
 Guests are found by device model (`Node`, `VM`, `Container`) and identified by device name, which is also what `hidden_guests` matches.
+
+Memory use comes from the Proxmox VE integration as a single figure, which for most guests includes cache. The card cannot see how much of it is cache, so the memory options only switch off the warning colors. The percentage is still shown.
 
 ## Development
 

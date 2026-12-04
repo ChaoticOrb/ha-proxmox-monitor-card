@@ -66,6 +66,10 @@ export interface CardConfig {
   controls?: boolean;
   confirm_actions?: boolean;
 
+  /** Turn off warning and critical colors for memory, for guests that hold a lot of cache. */
+  memory_alerts?: boolean;
+  /** Guest names that never get memory warning colors. */
+  memory_alert_exclude?: string[];
   warn_threshold?: number;
   critical_threshold?: number;
   tile_min_width?: number;
@@ -91,6 +95,8 @@ export const DEFAULTS: Required<Omit<CardConfig, 'type' | 'title' | 'node' | 'te
   network_display: 'rate',
   controls: false,
   confirm_actions: true,
+  memory_alerts: true,
+  memory_alert_exclude: [],
   warn_threshold: 75,
   critical_threshold: 90,
   tile_min_width: 180,

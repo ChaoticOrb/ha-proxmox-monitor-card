@@ -768,6 +768,8 @@ var X = {
 	network_display: "rate",
 	controls: !1,
 	confirm_actions: !0,
+	memory_alerts: !0,
+	memory_alert_exclude: [],
 	warn_threshold: 75,
 	critical_threshold: 90,
 	tile_min_width: 180
@@ -838,14 +840,14 @@ var Q = class extends H {
 	_st(e) {
 		return e ? this.hass?.states[e] : void 0;
 	}
-	_level(e) {
-		if (e === void 0) return "";
-		let t = this._config;
-		return e >= t.critical_threshold ? "bad" : e >= t.warn_threshold ? "warn" : "";
+	_level(e, t = !1) {
+		if (e === void 0 || t) return "";
+		let n = this._config;
+		return e >= n.critical_threshold ? "bad" : e >= n.warn_threshold ? "warn" : "";
 	}
-	_bar(e) {
-		let t = e === void 0 ? 0 : Math.min(100, Math.max(0, e));
-		return M`<div class="bar"><i class="${this._level(e)}" style="width:${t}%"></i></div>`;
+	_bar(e, t = !1) {
+		let n = e === void 0 ? 0 : Math.min(100, Math.max(0, e));
+		return M`<div class="bar"><i class="${this._level(e, t)}" style="width:${n}%"></i></div>`;
 	}
 	_lang() {
 		return this.hass?.locale?.language ?? this.hass?.language ?? "en";
@@ -868,9 +870,9 @@ var Q = class extends H {
 			a.push(M`<div><div class="k">CPU</div><div class="v mono ${this._level(e)}">${Y(e)}</div></div>`);
 		}
 		if (t.show_node_memory && (n.memory_pct || n.memory_used)) {
-			let e = q(this._st(n.memory_used)), t = q(this._st(n.memory_max)), r = K(this._st(n.memory_pct)) ?? (e !== void 0 && t ? e / t * 100 : void 0);
-			a.push(M`<div><div class="k">Memory</div><div class="v mono ${this._level(r)}">${Y(r)}</div>
-        ${e !== void 0 && t ? M`<div class="s mono">${J(e, 0)} / ${J(t, 0)}</div>` : P}</div>`);
+			let e = q(this._st(n.memory_used)), r = q(this._st(n.memory_max)), i = K(this._st(n.memory_pct)) ?? (e !== void 0 && r ? e / r * 100 : void 0);
+			a.push(M`<div><div class="k">Memory</div><div class="v mono ${this._level(i, !t.memory_alerts)}">${Y(i)}</div>
+        ${e !== void 0 && r ? M`<div class="s mono">${J(e, 0)} / ${J(r, 0)}</div>` : P}</div>`);
 		}
 		if (t.show_node_disk && n.disk_used) {
 			let e = q(this._st(n.disk_used)), t = q(this._st(n.disk_max)), r = e !== void 0 && t ? e / t * 100 : void 0;
@@ -945,7 +947,7 @@ var Q = class extends H {
         </div></div></div>`;
 		}
 		let i = n ? M`<div class="l"><span>${e.status === "unknown" ? "Unavailable" : "Stopped"}</span></div>` : M`${t.show_guest_cpu && e.roles.cpu ? this._metric("CPU", this._guestPct(e, "cpu")) : P}
-        ${t.show_guest_memory ? this._metric("Mem", this._guestPct(e, "mem"), this._memTitle(e)) : P}
+        ${t.show_guest_memory ? this._metric("Mem", this._guestPct(e, "mem"), this._memTitle(e), !t.memory_alerts || t.memory_alert_exclude.includes(e.name)) : P}
         ${t.show_guest_disk && e.roles.disk_used ? this._diskLine(e) : P}
         ${t.show_guest_network && e.roles.net_in ? this._netLine(e) : P}
         ${t.show_guest_uptime && e.roles.uptime ? M`<div class="line"><span>Up</span><span class="mono">${ke(this._st(e.roles.uptime)?.state)}</span></div>` : P}`;
@@ -959,8 +961,8 @@ var Q = class extends H {
       ${i}
     </div>`;
 	}
-	_metric(e, t, n) {
-		return M`<div class="l" title=${n ?? ""}><span>${e}</span><span class="mono">${Y(t)}</span></div>${this._bar(t)}`;
+	_metric(e, t, n, r = !1) {
+		return M`<div class="l" title=${n ?? ""}><span>${e}</span><span class="mono">${Y(t)}</span></div>${this._bar(t, r)}`;
 	}
 	_memTitle(e) {
 		let t = q(this._st(e.roles.memory_used)), n = q(this._st(e.roles.memory_max));
@@ -1023,6 +1025,8 @@ var je = {
 	network_display: "Network display",
 	controls: "Enable start, stop and restart",
 	confirm_actions: "Ask for confirmation",
+	memory_alerts: "Color memory warnings",
+	memory_alert_exclude: "No memory warnings for",
 	warn_threshold: "Warning at (%)",
 	critical_threshold: "Critical at (%)",
 	tile_min_width: "Minimum tile width (px)"
@@ -1173,6 +1177,18 @@ var je = {
 					type: "grid",
 					name: "",
 					schema: ["controls", "confirm_actions"].map(t)
+				}]
+			},
+			{
+				type: "expandable",
+				title: "Memory warnings",
+				icon: "mdi:memory",
+				schema: [t("memory_alerts"), {
+					name: "memory_alert_exclude",
+					selector: { select: {
+						multiple: !0,
+						options: n
+					} }
 				}]
 			},
 			{

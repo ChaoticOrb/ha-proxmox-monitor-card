@@ -26,6 +26,8 @@ const LABELS: Record<string, string> = {
   network_display: 'Network display',
   controls: 'Enable start, stop and restart',
   confirm_actions: 'Ask for confirmation',
+  memory_alerts: 'Color memory warnings',
+  memory_alert_exclude: 'No memory warnings for',
   warn_threshold: 'Warning at (%)',
   critical_threshold: 'Critical at (%)',
   tile_min_width: 'Minimum tile width (px)',
@@ -84,6 +86,12 @@ export class ProxmoxMonitorCardEditor extends LitElement {
       {
         type: 'expandable', title: 'Controls', icon: 'mdi:play-pause', schema: [
           { type: 'grid', name: '', schema: ['controls', 'confirm_actions'].map(bool) },
+        ],
+      },
+      {
+        type: 'expandable', title: 'Memory warnings', icon: 'mdi:memory', schema: [
+          bool('memory_alerts'),
+          { name: 'memory_alert_exclude', selector: { select: { multiple: true, options: guestOptions } } },
         ],
       },
       {
