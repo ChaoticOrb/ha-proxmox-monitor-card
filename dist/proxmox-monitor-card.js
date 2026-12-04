@@ -779,6 +779,8 @@ var X = {
 	confirm_actions: !0,
 	memory_alerts: !0,
 	memory_alert_exclude: [],
+	temp_warn_threshold: 70,
+	temp_critical_threshold: 85,
 	warn_threshold: 75,
 	critical_threshold: 90,
 	tile_min_width: 180
@@ -889,8 +891,8 @@ var Q = class extends H {
         ${e !== void 0 && t ? M`<div class="s mono">${je(e, t)}</div>` : P}</div>`);
 		}
 		if (t.temperature_entity) {
-			let e = this._st(t.temperature_entity), n = K(e);
-			a.push(M`<div><div class="k">Temp</div><div class="v mono">${n === void 0 ? "-" : `${Math.round(n)}${e.attributes.unit_of_measurement ?? ""}`}</div></div>`);
+			let e = this._st(t.temperature_entity), n = K(e), r = e?.attributes.unit_of_measurement ?? "", i = n === void 0 ? void 0 : r === "°F" ? (n - 32) * 5 / 9 : n, o = i === void 0 ? "" : i >= t.temp_critical_threshold ? "bad" : i >= t.temp_warn_threshold ? "warn" : "";
+			a.push(M`<div><div class="k">Temp</div><div class="v mono ${o}">${n === void 0 ? "-" : `${Math.round(n)}${r}`}</div></div>`);
 		}
 		for (let e of t.extra_entities ?? []) {
 			let t = this._st(e.entity), n = K(t), r = e.name ?? t?.attributes.friendly_name ?? e.entity;
@@ -1037,6 +1039,8 @@ var Me = {
 	confirm_actions: "Ask for confirmation",
 	memory_alerts: "Color memory warnings",
 	memory_alert_exclude: "No memory warnings for",
+	temp_warn_threshold: "Temperature warning at (°C)",
+	temp_critical_threshold: "Temperature critical at (°C)",
 	warn_threshold: "Warning at (%)",
 	critical_threshold: "Critical at (%)",
 	tile_min_width: "Minimum tile width (px)"
@@ -1072,23 +1076,45 @@ var Me = {
 				type: "expandable",
 				title: "Node",
 				icon: "mdi:server",
-				schema: [{
-					type: "grid",
-					name: "",
-					schema: [
-						"show_node_cpu",
-						"show_node_memory",
-						"show_node_disk",
-						"show_node_uptime",
-						"show_node_backup"
-					].map(t)
-				}, {
-					name: "temperature_entity",
-					selector: { entity: {
-						domain: "sensor",
-						device_class: "temperature"
-					} }
-				}]
+				schema: [
+					{
+						type: "grid",
+						name: "",
+						schema: [
+							"show_node_cpu",
+							"show_node_memory",
+							"show_node_disk",
+							"show_node_uptime",
+							"show_node_backup"
+						].map(t)
+					},
+					{
+						name: "temperature_entity",
+						selector: { entity: {
+							domain: "sensor",
+							device_class: "temperature"
+						} }
+					},
+					{
+						type: "grid",
+						name: "",
+						schema: [{
+							name: "temp_warn_threshold",
+							selector: { number: {
+								min: 1,
+								max: 150,
+								mode: "box"
+							} }
+						}, {
+							name: "temp_critical_threshold",
+							selector: { number: {
+								min: 1,
+								max: 150,
+								mode: "box"
+							} }
+						}]
+					}
+				]
 			},
 			{
 				type: "expandable",

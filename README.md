@@ -36,6 +36,7 @@ Everything below is optional and also available in the visual editor.
 | `node` | first node found | Node device name, only needed with several nodes |
 | `temperature_entity` | none | Any temperature sensor to show in the node strip |
 | `extra_entities` | none | List of `entity` and optional `name`, extra readouts in the node strip (YAML only) |
+| `temp_warn_threshold`, `temp_critical_threshold` | `70`, `85` | Temperature turns amber and red at these values, in degrees Celsius (Fahrenheit sensors are converted) |
 | `show_node_cpu`, `show_node_memory`, `show_node_disk`, `show_node_uptime`, `show_node_backup` | `true` | Node section content |
 | `show_filters` | `true` | Show the All, Running and Stopped chips |
 | `initial_filter` | `all` | `all`, `running` or `stopped`. With chips hidden this is a permanent filter |

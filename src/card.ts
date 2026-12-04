@@ -137,7 +137,10 @@ export class ProxmoxMonitorCard extends LitElement {
     if (c.temperature_entity) {
       const st = this._st(c.temperature_entity);
       const v = num(st);
-      cells.push(html`<div><div class="k">Temp</div><div class="v mono">${v === undefined ? '-' : `${Math.round(v)}${st!.attributes.unit_of_measurement ?? ''}`}</div></div>`);
+      const unit = st?.attributes.unit_of_measurement ?? '';
+      const tc = v === undefined ? undefined : unit === '°F' ? ((v - 32) * 5) / 9 : v;
+      const tlevel = tc === undefined ? '' : tc >= c.temp_critical_threshold ? 'bad' : tc >= c.temp_warn_threshold ? 'warn' : '';
+      cells.push(html`<div><div class="k">Temp</div><div class="v mono ${tlevel}">${v === undefined ? '-' : `${Math.round(v)}${unit}`}</div></div>`);
     }
     for (const x of c.extra_entities ?? []) {
       const st = this._st(x.entity);
