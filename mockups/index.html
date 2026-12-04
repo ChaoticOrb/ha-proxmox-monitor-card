@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxmox card layout mockups</title>
+<style>
+  /* Stand-ins for Home Assistant theme variables. The real card reads the live ones. */
+  :root {
+    --page: #f1f1f1;
+    --card-background-color: #fff;
+    --primary-text-color: #212121;
+    --secondary-text-color: #727272;
+    --divider-color: #e0e0e0;
+    --track: #e6e6e6;
+    --primary-color: #03a9f4;
+    --ok: #3f9d55;
+    --warn: #d08a1f;
+    --bad: #c8453b;
+    --off: #9a9a9a;
+  }
+  body.dark {
+    --page: #111;
+    --card-background-color: #1c1c1c;
+    --primary-text-color: #e1e1e1;
+    --secondary-text-color: #9b9b9b;
+    --divider-color: #2f2f2f;
+    --track: #2e2e2e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--page); color: var(--primary-text-color);
+         font: 14px/1.4 Roboto, system-ui, sans-serif; }
+  header.top { display: flex; gap: 16px; align-items: baseline; margin-bottom: 20px; }
+  header.top h1 { font-size: 16px; font-weight: 500; margin: 0; }
+  header.top p { margin: 0; color: var(--secondary-text-color); font-size: 12px; }
+  header.top button { margin-left: auto; font: inherit; padding: 4px 10px; border: 1px solid var(--divider-color);
+         background: var(--card-background-color); color: inherit; border-radius: 4px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; align-items: start; }
+  .label { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 6px 2px; }
+
+  .card { background: var(--card-background-color); border-radius: 12px; border: 1px solid var(--divider-color); overflow: hidden; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .dim { color: var(--secondary-text-color); }
+
+  /* status dot */
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); flex: none; }
+  .dot.running { background: var(--ok); }
+  .dot.paused { background: var(--warn); }
+  .dot.stopped { background: transparent; border: 1.5px solid var(--off); }
+
+  /* bar */
+  .bar { height: 4px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--primary-color); }
+  .bar > i.warn { background: var(--warn); }
+  .bar > i.bad { background: var(--bad); }
+
+  .chips { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--divider-color); }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 10px; border: 1px solid var(--divider-color); color: var(--secondary-text-color); }
+  .chip.on { color: var(--primary-text-color); border-color: var(--primary-text-color); }
+
+  .action { margin-left: auto; color: var(--secondary-text-color); letter-spacing: 1px; cursor: pointer; }
+
+  /* A: compact rows */
+  .a-head { padding: 16px; border-bottom: 1px solid var(--divider-color); }
+  .a-head .title { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; }
+  .a-head .sub { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--secondary-text-color); }
+  .a-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+  .a-meters .k { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--secondary-text-color); }
+  .a-meters .k b { font-weight: 400; color: var(--primary-text-color); }
+  .a-extra { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--secondary-text-color); flex-wrap: wrap; }
+  .a-extra b { font-weight: 400; color: var(--primary-text-color); }
+  .a-group { padding: 10px 16px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--secondary-text-color); }
+  .a-row { display: grid; grid-template-columns: 8px 1fr 52px 52px 72px 18px; gap: 10px; align-items: center;
+           padding: 7px 16px; }
+  .a-row:hover { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+  .a-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a-row .m { text-align: right; font-size: 13px; }
+  .a-row.stopped .name, .a-row.stopped .m { color: var(--secondary-text-color); }
+  .a-cols { display: grid; grid-template-columns: 8px 1fr 52px 52px 72px 18px; gap: 10px; padding: 0 16px 2px;
+            font-size: 11px; color: var(--secondary-text-color); text-align: right; }
+  .a-cols span:nth-child(2) { text-align: left; }
+
+  /* B: table */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; font-size: 12px; color: var(--secondary-text-color); padding: 8px 8px;
+       border-bottom: 1px solid var(--divider-color); white-space: nowrap; }
+  th.r, td.r { text-align: right; }
+  td { white-space: nowrap; font-size: 13px; padding: 7px 8px; border-bottom: 1px solid var(--divider-color); }
+  tr:last-child td { border-bottom: 0; }
+  td.stat { width: 1%; }
+  .b-node { display: flex; gap: 8px 18px; padding: 14px 16px; border-bottom: 1px solid var(--divider-color); align-items: baseline; flex-wrap: wrap; }
+  .b-node .t { font-weight: 500; font-size: 15px; }
+  .b-node span { font-size: 12px; color: var(--secondary-text-color); }
+  .b-node span b { font-weight: 400; color: var(--primary-text-color); }
+  .tag { font-size: 11px; color: var(--secondary-text-color); border: 1px solid var(--divider-color); border-radius: 3px; padding: 0 4px; margin-right: 6px; }
+  td .cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  td .cell .bar { width: 28px; }
+
+  /* C: tiles */
+  .c-body { padding: 14px 16px 16px; }
+  .c-node { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .c-node .t { font-weight: 500; font-size: 15px; }
+  .c-node .sub { margin-left: auto; font-size: 12px; color: var(--secondary-text-color); }
+  .c-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--divider-color);
+             border: 1px solid var(--divider-color); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+  .c-stats div { background: var(--card-background-color); padding: 8px 10px; }
+  .c-stats .k { font-size: 11px; color: var(--secondary-text-color); }
+  .c-stats .v { font-size: 16px; }
+  .c-h { font-size: 12px; color: var(--secondary-text-color); margin: 14px 0 8px; display: flex; gap: 8px; }
+  .c-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .tile { border: 1px solid var(--divider-color); border-radius: 8px; padding: 9px 10px; }
+  .tile.stopped { opacity: .55; }
+  .tile .n { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .tile .n span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .bar { margin-top: 3px; }
+  .tile .l { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Proxmox card: layout options</h1>
+  <p>Sample data only. Colors and fonts are placeholders for your HA theme. Status filter chips appear in every option.</p>
+  <button id="theme">Toggle dark</button>
+</header>
+
+<div class="grid">
+  <div><p class="label">A. Compact rows</p><div class="card" id="a"></div></div>
+  <div><p class="label">B. Table</p><div class="card" id="b"></div></div>
+  <div><p class="label">C. Grouped tiles</p><div class="card" id="c"></div></div>
+</div>
+
+<script>
+const node = { name: 'pve', cpu: 14, mem: 38, memText: '24.3 / 64 GB', temp: 49, uptime: '41d 6h',
+               zfs: 61, backup: 'PBS, 3 days ago' };
+// [name, type, status, cpu %, mem %, net KB/s]
+const g = [
+  ['homeassistant','vm','running',6,58,42],
+  ['docker','vm','running',11,71,310],
+  ['adguard','lxc','running',1,22,88],
+  ['adguard-sync','lxc','running',0,9,1],
+  ['nginx-proxy-manager','lxc','running',2,31,140],
+  ['tailscale','lxc','running',0,12,6],
+  ['linkwarden','lxc','running',3,64,12],
+  ['mealie','lxc','running',1,47,3],
+  ['homepage','lxc','running',1,26,9],
+  ['ntfy','lxc','running',0,8,0],
+  ['homebox','lxc','running',0,19,1],
+  ['bookorbit','lxc','running',2,41,5],
+  ['trek','lxc','running',0,17,2],
+  ['ubuntu','lxc','stopped',0,0,0],
+];
+const lvl = v => v >= 90 ? 'bad' : v >= 75 ? 'warn' : '';
+const bar = v => `<div class="bar"><i class="${lvl(v)}" style="width:${v}%"></i></div>`;
+const net = k => k >= 1024 ? (k/1024).toFixed(1)+' MB/s' : k+' KB/s';
+const chips = `<div class="chips"><span class="chip on">All 14</span><span class="chip">Running 13</span><span class="chip">Stopped 1</span></div>`;
+const vms = g.filter(x => x[1]==='vm'), lxcs = g.filter(x => x[1]==='lxc');
+
+// A
+document.getElementById('a').innerHTML = `
+  <div class="a-head">
+    <div class="title"><span class="dot running"></span>${node.name}<span class="sub">up ${node.uptime}</span></div>
+    <div class="a-meters">
+      <div><div class="k">CPU <b class="mono">${node.cpu}%</b></div>${bar(node.cpu)}</div>
+      <div><div class="k">Memory <b class="mono">${node.mem}%</b></div>${bar(node.mem)}</div>
+      <div><div class="k">nvme-zfs <b class="mono">${node.zfs}%</b></div>${bar(node.zfs)}</div>
+    </div>
+    <div class="a-extra"><span>CPU temp <b class="mono">${node.temp}°C</b></span><span>Last backup <b>${node.backup}</b></span></div>
+  </div>
+  ${chips}
+  <div class="a-cols"><span></span><span>Virtual machines</span><span>CPU</span><span>Mem</span><span>Net</span><span></span></div>
+  ${vms.map(row).join('')}
+  <div class="a-cols" style="margin-top:10px"><span></span><span>Containers</span><span>CPU</span><span>Mem</span><span>Net</span><span></span></div>
+  ${lxcs.map(row).join('')}
+  <div style="height:8px"></div>`;
+function row(x){ return `<div class="a-row ${x[2]}"><span class="dot ${x[2]}"></span><span class="name">${x[0]}</span>
+  <span class="m mono">${x[2]==='stopped'?'-':x[3]+'%'}</span><span class="m mono">${x[2]==='stopped'?'-':x[4]+'%'}</span>
+  <span class="m mono">${x[2]==='stopped'?'-':net(x[5])}</span><span class="action">⋮</span></div>`; }
+
+// B
+document.getElementById('b').innerHTML = `
+  <div class="b-node"><span class="t">${node.name}</span>
+    <span>CPU <b class="mono">${node.cpu}%</b></span><span>Mem <b class="mono">${node.mem}%</b></span>
+    <span>nvme-zfs <b class="mono">${node.zfs}%</b></span><span>Temp <b class="mono">${node.temp}°C</b></span>
+    <span>Backup <b>${node.backup}</b></span></div>
+  ${chips}
+  <table><thead><tr><th></th><th>Name</th><th class="r">CPU</th><th class="r">Memory</th><th class="r">Network</th></tr></thead><tbody>
+  ${g.map(x => `<tr style="${x[2]==='stopped'?'color:var(--secondary-text-color)':''}">
+    <td class="stat"><span class="dot ${x[2]}" style="display:block"></span></td>
+    <td><span class="tag">${x[1].toUpperCase()}</span>${x[0]}</td>
+    <td class="r mono">${x[2]==='stopped'?'-':x[3]+'%'}</td>
+    <td class="r"><div class="cell"><span class="mono">${x[2]==='stopped'?'-':x[4]+'%'}</span>${x[2]==='stopped'?'':bar(x[4])}</div></td>
+    <td class="r mono">${x[2]==='stopped'?'-':net(x[5])}</td></tr>`).join('')}
+  </tbody></table>`;
+
+// C
+const tile = x => `<div class="tile ${x[2]}"><div class="n"><span class="dot ${x[2]}"></span><span>${x[0]}</span></div>
+  ${x[2]==='stopped' ? '<div class="l"><span>Stopped</span></div>' :
+  `<div class="l"><span>CPU</span><span class="mono">${x[3]}%</span></div>${bar(x[3])}
+   <div style="height:6px"></div><div class="l"><span>Mem</span><span class="mono">${x[4]}%</span></div>${bar(x[4])}`}</div>`;
+document.getElementById('c').innerHTML = `
+  <div class="c-body">
+    <div class="c-node"><span class="dot running"></span><span class="t">${node.name}</span><span class="sub">up ${node.uptime}</span></div>
+    <div class="c-stats">
+      <div><div class="k">CPU</div><div class="v mono">${node.cpu}%</div></div>
+      <div><div class="k">Memory</div><div class="v mono">${node.mem}%</div></div>
+      <div><div class="k">nvme-zfs</div><div class="v mono">${node.zfs}%</div></div>
+      <div><div class="k">Temp</div><div class="v mono">${node.temp}°C</div></div>
+    </div>
+    <div class="chips" style="padding:0 0 4px;border:0"><span class="chip on">All 14</span><span class="chip">Running 13</span><span class="chip">Stopped 1</span></div>
+    <div class="c-h">Virtual machines <span class="mono">${vms.length}</span></div>
+    <div class="c-tiles">${vms.map(tile).join('')}</div>
+    <div class="c-h">Containers <span class="mono">${lxcs.length}</span></div>
+    <div class="c-tiles">${lxcs.map(tile).join('')}</div>
+    <div class="c-h dim" style="margin-top:16px">Last backup: ${node.backup}</div>
+  </div>`;
+
+document.getElementById('theme').onclick = () => document.body.classList.toggle('dark');
+</script>
+</body>
+</html>
