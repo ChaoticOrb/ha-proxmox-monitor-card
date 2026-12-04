@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Node header options</title>
+<style>
+  :root {
+    --page: #f1f1f1; --card-background-color: #fff; --secondary-background-color: #e5e5e5;
+    --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: #e0e0e0;
+    --primary-color: #03a9f4; --ok: #3f9d55; --off: #9a9a9a;
+  }
+  body.dark {
+    --page: #111; --card-background-color: #1c1c1c; --secondary-background-color: #282828;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: #2f2f2f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--page); color: var(--primary-text-color); font: 14px/1.4 Roboto, system-ui, sans-serif; }
+  .row { display: grid; grid-template-columns: repeat(4, 420px); gap: 20px; align-items: start; }
+  .label { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 6px 2px; }
+  .card { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; padding: 14px 16px 16px; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .k { font-size: 11px; color: var(--secondary-text-color); }
+  .v { font-size: 16px; }
+  .s { font-size: 11px; color: var(--secondary-text-color); }
+
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .head .t { font-weight: 500; font-size: 15px; }
+  .head .sub { margin-left: auto; font-size: 12px; color: var(--secondary-text-color); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--divider-color);
+           border: 1px solid var(--divider-color); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+  .stats > div { background: var(--card-background-color); padding: 8px 10px; }
+  .backup { font-size: 12px; color: var(--secondary-text-color); margin: 2px 0 14px; }
+
+  /* option 1: tinted panel, existing contents */
+  .panel { background: var(--secondary-background-color); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .panel .backup { margin: 2px 0 0; }
+
+  /* option 2: no inner box, thin dividers */
+  .stats.flat { background: none; border: 0; border-radius: 0; margin-bottom: 8px; }
+  .stats.flat > div { background: none; padding: 2px 10px; border-left: 1px solid var(--divider-color); }
+  .stats.flat > div:first-child { border-left: 0; padding-left: 0; }
+  body.dark .stats.flat > div { border-left-color: #3a3a3a; }
+  body:not(.dark) .stats.flat > div { border-left-color: #c9c9c9; }
+
+  /* option 3: hierarchy */
+  .head.big { margin-bottom: 14px; }
+  .head.big .t { font-size: 17px; }
+  .head.big .state { font-size: 12px; color: var(--secondary-text-color); }
+  .foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider-color); font-size: 12px; color: var(--secondary-text-color); display: flex; justify-content: space-between; }
+  .panel.p3 { padding: 14px 14px 12px; }
+
+  .chips { display: flex; gap: 6px; margin: 0 0 2px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 10px; border: 1px solid var(--divider-color); color: var(--secondary-text-color); }
+  .chip.on { color: var(--primary-text-color); border-color: var(--primary-text-color); }
+  .gh { font-size: 12px; color: var(--secondary-text-color); margin: 14px 0 8px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { border: 1px solid var(--divider-color); border-radius: 8px; padding: 9px 10px; }
+  .tile .n { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .tile .l { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color); }
+  .bar { height: 4px; background: var(--divider-color); border-radius: 2px; margin: 3px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--primary-color); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div><p class="label">Current</p><div class="card" id="v0"></div></div>
+  <div><p class="label">Option 1: tinted panel</p><div class="card" id="v1"></div></div>
+  <div><p class="label">Option 2: panel, no inner box</p><div class="card" id="v2"></div></div>
+  <div><p class="label">Option 3: panel, no inner box, more hierarchy</p><div class="card" id="v3"></div></div>
+</div>
+<script>
+const cell = (k, v, s) => `<div><div class="k">${k}</div><div class="v mono">${v}</div>${s ? `<div class="s mono">${s}</div>` : ''}</div>`;
+const cells = cell('CPU', '2%') + cell('Memory', '42%', '26 GB / 62 GB') + cell('Disk', '32%', '237 GB / 742 GB') + cell('Temp', '46°C');
+const head = `<div class="head"><span class="dot"></span><span class="t">pve</span><span class="sub">up 8d 12h</span></div>`;
+const backup = `<div class="backup">Last backup 3 days ago</div>`;
+const below = `
+  <div class="chips"><span class="chip on">All 14</span><span class="chip">Running 13</span><span class="chip">Stopped 1</span></div>
+  <div class="gh">Virtual machines 2</div>
+  <div class="tiles">
+    ${['docker-host|11|71', 'home-assistant|9|68'].map(x => { const [n, c, m] = x.split('|'); return `<div class="tile"><div class="n"><span class="dot"></span>${n}</div>
+      <div class="l"><span>CPU</span><span class="mono">${c}%</span></div><div class="bar"><i style="width:${c}%"></i></div>
+      <div class="l"><span>Mem</span><span class="mono">${m}%</span></div><div class="bar"><i style="width:${m}%"></i></div></div>`; }).join('')}
+  </div>`;
+
+v0.innerHTML = head + `<div class="stats">${cells}</div>` + backup + below;
+v1.innerHTML = `<div class="panel">${head}<div class="stats">${cells}</div>${backup}</div>` + below;
+v2.innerHTML = `<div class="panel">${head}<div class="stats flat">${cells}</div>${backup}</div>` + below;
+v3.innerHTML = `<div class="panel p3">
+  <div class="head big"><span class="dot"></span><span class="t">pve</span><span class="state">Online</span><span class="sub">up 8d 12h</span></div>
+  <div class="stats flat">${cells}</div>
+  <div class="foot"><span>Last backup 3 days ago</span></div></div>` + below;
+if (location.hash === '#dark') document.body.classList.add('dark');
+</script>
+</body>
+</html>
