@@ -22,22 +22,27 @@ export const styles = css`
   .bar > i.warn { background: var(--pmc-warn); }
   .bar > i.bad { background: var(--pmc-bad); }
 
+  .node {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+    border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
   .node-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .node-head .t { font-weight: 500; font-size: 15px; }
   .node-head .sub { margin-left: auto; font-size: 12px; color: var(--secondary-text-color); }
 
-  .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 1px;
-    background: var(--divider-color); border: 1px solid var(--divider-color);
-    border-radius: 8px; overflow: hidden; margin-bottom: 8px;
+  /* Thin dividers between stats. The wrapper clips the leading divider of each row. */
+  .stats-wrap { overflow: hidden; margin: 0 0 8px -10px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 0; margin-left: -1px; }
+  .stats > div {
+    flex: 1 1 80px; box-sizing: border-box; min-width: 0; padding: 2px 10px;
+    border-left: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
   }
-  .stats > div { background: var(--card-background-color, #fff); padding: 8px 10px; }
   .stats .k { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stats .v { font-size: 16px; }
-  .stats .s { font-size: 11px; color: var(--secondary-text-color); }
+  .stats .s { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
   .stats .v.warn { color: var(--pmc-warn); }
   .stats .v.bad { color: var(--pmc-bad); }
-  .backup { font-size: 12px; color: var(--secondary-text-color); margin: 2px 0 14px; }
+  .backup { font-size: 12px; color: var(--secondary-text-color); margin: 4px 0 0; }
   .backup.bad { color: var(--pmc-bad); }
 
   .chips { display: flex; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }

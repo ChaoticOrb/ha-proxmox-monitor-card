@@ -2,7 +2,7 @@ import { LitElement, html, nothing, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { styles } from './styles';
 import { discover, Discovery, Guest, ActionName, Device } from './discover';
-import { bytes, fmtAgo, fmtBytes, fmtPct, fmtUptime, num } from './format';
+import { bytes, fmtAgo, fmtBytes, fmtPair, fmtPct, fmtUptime, num } from './format';
 import { CardConfig, DEFAULTS, FilterMode, Hass, HassState } from './types';
 
 interface NetSample { t: number; inB: number; outB: number; rateIn?: number; rateOut?: number }
@@ -125,14 +125,14 @@ export class ProxmoxMonitorCard extends LitElement {
       const max = bytes(this._st(r.memory_max));
       const pct = num(this._st(r.memory_pct)) ?? (used !== undefined && max ? (used / max) * 100 : undefined);
       cells.push(html`<div><div class="k">Memory</div><div class="v mono ${this._level(pct, !c.memory_alerts)}">${fmtPct(pct)}</div>
-        ${used !== undefined && max ? html`<div class="s mono">${fmtBytes(used, 0)} / ${fmtBytes(max, 0)}</div>` : nothing}</div>`);
+        ${used !== undefined && max ? html`<div class="s mono">${fmtPair(used, max)}</div>` : nothing}</div>`);
     }
     if (c.show_node_disk && r.disk_used) {
       const used = bytes(this._st(r.disk_used));
       const max = bytes(this._st(r.disk_max));
       const pct = used !== undefined && max ? (used / max) * 100 : undefined;
       cells.push(html`<div><div class="k">Disk</div><div class="v mono ${this._level(pct)}">${fmtPct(pct)}</div>
-        ${used !== undefined && max ? html`<div class="s mono">${fmtBytes(used, 0)} / ${fmtBytes(max, 0)}</div>` : nothing}</div>`);
+        ${used !== undefined && max ? html`<div class="s mono">${fmtPair(used, max)}</div>` : nothing}</div>`);
     }
     if (c.temperature_entity) {
       const st = this._st(c.temperature_entity);
@@ -148,15 +148,16 @@ export class ProxmoxMonitorCard extends LitElement {
 
     const lastBackup = this._st(r.last_backup)?.state;
     const problem = this._st(r.backup_problem)?.state === 'on';
-    return html`
+    return html`<div class="node">
       <div class="node-head">
         <span class="dot ${nodeStatus}"></span><span class="t">${c.title ?? n.name}</span>
         ${c.show_node_uptime && r.uptime ? html`<span class="sub">up ${fmtUptime(this._st(r.uptime)?.state)}</span>` : nothing}
       </div>
-      ${cells.length ? html`<div class="stats">${cells}</div>` : nothing}
+      ${cells.length ? html`<div class="stats-wrap"><div class="stats">${cells}</div></div>` : nothing}
       ${c.show_node_backup && r.last_backup
         ? html`<div class="backup ${problem ? 'bad' : ''}">${problem ? 'Last backup had a problem, ' : 'Last backup '}${fmtAgo(lastBackup, this._lang())}</div>`
-        : nothing}`;
+        : nothing}
+    </div>`;
   }
 
   private _renderChips(all: Guest[]) {
