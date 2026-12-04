@@ -2,6 +2,9 @@
 
 A Home Assistant dashboard card that shows a Proxmox VE node, its virtual machines and its LXC containers. It reads the entities created by the Proxmox VE integration, finds them on its own, and follows your theme. Status uses color, everything else stays plain.
 
+> [!NOTE]
+> This card was built for my own homelab: one Proxmox node, the core Proxmox VE integration, and the guests and entities that setup produces. You are welcome to use it, but it has only been tested against that setup, so expect rough edges with anything different, such as clusters or other entity naming. Issues and pull requests are welcome, but fixes for setups I cannot test may be slow.
+
 ![Proxmox Monitor Card, light theme](https://raw.githubusercontent.com/ChaoticOrb/ha-proxmox-monitor-card/main/docs/screenshot-light.png)
 ![Proxmox Monitor Card, dark theme](https://raw.githubusercontent.com/ChaoticOrb/ha-proxmox-monitor-card/main/docs/screenshot-dark.png)
 
